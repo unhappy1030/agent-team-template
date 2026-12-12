@@ -1,15 +1,8 @@
 # agent-team-template
 
-tmux + 파일 메일함(`inbox.md`) 기반 에이전트 팀 템플릿. 팀 구성은 여러 벌 중에 고른다
-(`agent-team init --template <이름>`, 안 주면 물어본다):
-
-| 템플릿 | 구성 |
-|---|---|
-| `default` (4인) | `main`(sonnet, 사람 대화+구현) / `supervisor`(opus, 온디맨드 자문) / `reviewer`+`reviewer-sub`(gemini, 코드리뷰·탐색·조사) |
-| `gpt` (6인) | `main`(codex sol 최신, 사람 대화+판단) / `code-edit`(codex luna 최신, 구현 전담) / `supervisor`(opus) / `reviewer`(sonnet) + `sub-reviewer1`,`sub-reviewer2`(gemini) |
-| `dual-main` (6인) | `main-gpt`(codex sol 최신, 평소 main) / `main-claude`(opus, 평소 자문 → gpt 토큰 소진 시 main 인계) / `code1`(codex luna 최신) + `code2`(sonnet, 구현) / `reviewer1`,`reviewer2`(gemini, 리뷰·검색·구조 파악, 각자 독립 답장) |
-| `lite-dual-main` (4인) | `main-gpt`(codex sol 최신) + `main-claude`(opus) **공동 main** — 사람이 언제든 둘 중 아무 쪽에나 입력, `context.md`를 main별 섹션으로 나눠 충돌 방지 / `code1`(codex luna 최신) + `code2`(sonnet) 공유. 리뷰어 없음 |
-| `docs-dual-main` (2인) | `main-gpt`(codex sol 최신) + `main-claude`(opus) 공동 main — 자료조사·문서 작업용, 워커 없이 각자 직접 조사·작성, 필요할 때 서로 교차검토 |
+tmux + 파일 메일함(`inbox.md`) 기반 에이전트 팀 템플릿. 기본 팀 구성(`default`, 구 lite-dual-main, 4인):
+`main-gpt`(codex sol 최신) + `main-claude`(opus) **공동 main** — 사람이 언제든 둘 중 아무 쪽에나 입력,
+`context.md`를 main별 섹션으로 나눠 충돌 방지 / `code1`(codex luna 최신) + `code2`(sonnet) 공유. 리뷰어 없음.
 
 템플릿을 더 만들려면 `agent-mail-template-<이름>/` 디렉터리를 하나 더 두면 된다
 (`agents.conf` + `roles/<에이전트>.md`). `init`이 자동으로 목록에 넣는다.
@@ -38,8 +31,7 @@ agy만은 자동 설치가 안 된다 — https://antigravity.google 에서 설�
 scripts/setup/install-cli.sh   # ~/.local/bin/agent-team 심볼릭 링크 생성 (최초 1회)
 
 cd <target-repo>
-agent-team init                # .agent-mail + scripts/agent-team 복사 (팀 구성 템플릿을 물어본다)
-agent-team init --template gpt # 물어보지 않고 특정 팀 구성으로
+agent-team init                # .agent-mail + scripts/agent-team 복사 (템플릿이 여럿이면 물어본다)
 agent-team start                # role 파일의 <TODO>를 대화형으로 채운 뒤 팀 기동
 ```
 
@@ -121,7 +113,7 @@ tmux 세션 이름은 머신 전체에서 하나의 전역 이름공간이라, �
 동시에 `start.sh`를 실행하면 `main` 같은 세션 이름이 그대로 충돌한다. (반면 `.agent-mail/`
 자체는 저장소별로 이미 분리돼 있어서 메일함이 섞이는 일은 원래도 없었다.)
 
-그래서 모든 tmux 세션 이름 앞에 **팀 이름**을 접두사로 붙인다(`<팀>/main`, `<팀>/reviewer` 등).
+그래서 모든 tmux 세션 이름 앞에 **팀 이름**을 접두사로 붙인다(`<팀>/main-gpt`, `<팀>/code1` 등).
 `TEAM` 환경변수를 안 주면 저장소 폴더명이 자동으로 팀 이름이 된다 — 기존 설치도 업그레이드
 즉시 자동으로 네임스페이스가 적용되고, 메일함 경로(`.agent-mail`)도 그대로라 별도 마이그레이션이
 필요 없다.
@@ -161,8 +153,8 @@ agent-team start      # dashboard까지 같이 뜬다
 agent-team view       # 대시보드에 바로 attach
 agent-team dashboard  # 대시보드를 새로 짜야 할 때만
 agent-team status
-agent-team send main reviewer "제목" "본문"
-agent-team reply reviewer MSG-0001 "본문"
+agent-team send main-claude code1 "제목" "본문"
+agent-team reply code1 MSG-0001 "본문"
 agent-team stop
 
 # 같은 저장소에 팀이 여러 개면 --team으로 지정
@@ -208,12 +200,12 @@ agent-team reset -y
 ```
 
 메일 기록은 그대로 두고 **팀 구성만** 다른 템플릿으로 바꾸려면 `switch`를 쓴다
-(예: 하던 작업 중간에 dual-main → lite-dual-main으로 가볍게).
+(템플릿을 `agent-mail-template-<이름>/`으로 추가했을 때).
 
 ```bash
 agent-team switch                          # 템플릿을 ↑↓로 고르고, 이전 context.md 반영 여부를 묻는다
-agent-team switch --template lite-dual-main -y --context      # 묻지 않고 반영
-agent-team switch --template docs-dual-main -y --no-context   # 새 팀은 빈 컨텍스트로
+agent-team switch --template default -y --context      # 묻지 않고 반영
+agent-team switch --template default -y --no-context   # 새 팀은 빈 컨텍스트로
 agent-team start
 ```
 
@@ -242,8 +234,6 @@ agent-team start
   `[MAIL] ...` 문구를 타이핑해 알린다.
 - 메일 스레드는 기본 1회 왕복(요청→답장)까지만 자동 배달된다. `reply.sh`의 `Reply-To` 체인
   깊이가 2 이상이면 자동 배달하지 않고 `.agent-mail/NEEDS_ATTN`에 기록한다.
-- `reviewer`는 위임받은 작업을 `send.sh`로 `reviewer-sub`에게도 새 스레드로 전달(깊이 0으로
-  리셋되어 자동 배달됨) → sub 답장(깊이 1) 수신 → 종합해 main의 원본 메일에 답장(깊이 1).
 - 세션이 여러 클라이언트(예: 개별 attach + 대시보드의 nested attach)에 동시에 붙으면 `tmux
   send-keys`가 멈출 수 있어, `watch.py`는 알림 전송에 5초 타임아웃을 두고 실패 시
   `NEEDS_ATTN`에 기록한다.
@@ -275,10 +265,10 @@ main이 이 컨텍스트를 이어받게 할까요? [Y/n]
 
 기존에 설치해둔 프로젝트는 `agent-team upgrade`로 스크립트만 새로 받는다 — role 파일은
 프로젝트별 커스터마이징이라 안 덮어쓰므로, main이 context.md를 쓰게 하려면
-`agent-mail-template/roles/main.md`의 "작업 컨텍스트 유지" 절을 그 프로젝트의
+`agent-mail-template/roles/main-*.md`의 "작업 컨텍스트 유지" 절을 그 프로젝트의
 `.agent-mail/roles/main.md`에 직접 복사해 넣어야 한다.
 
-## main 인계 (`dual-main` 템플릿)
+## main 인계
 
 `main-gpt`의 ChatGPT 토큰이 떨어지면 `main-claude`가 main을 이어받는다. 자동 감지는 없다 —
 사람이 main-claude 세션에 가서 "인계받아"라고 말하면 된다. 그러면 main-claude가:
