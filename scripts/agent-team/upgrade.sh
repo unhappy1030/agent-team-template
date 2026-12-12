@@ -27,6 +27,10 @@ if [[ -d "$TEMPLATE_DIR/.git" ]]; then
   git -C "$TEMPLATE_DIR" pull --ff-only
 fi
 
+# 명령 링크/~/.tmux.conf 같은 머신 설정도 최신으로 (이미 맞는 건 건너뛴다). 템플릿 저장소
+# 안에서 upgrade해도 이건 적용되도록 아래 "대상 없음" 종료보다 먼저 한다.
+"$TEMPLATE_DIR/scripts/setup/update.sh"
+
 if [[ "$(cd "$TEMPLATE_DIR/scripts/agent-team" && pwd)" == "$DIR" ]]; then
   echo "여기가 이미 템플릿 저장소 자체입니다 - upgrade할 대상이 없습니다: $DIR" >&2
   exit 1
