@@ -225,6 +225,8 @@ for i in "${!names[@]}"; do
         args+=(-s danger-full-access -a on-request)
       fi
       args+=("$role_content")
+      # Codex는 시작할 때 자신이 속한 tmux 세션의 마우스 설정을 읽는다.
+      args=(bash -c 'tmux set-option -t "$TMUX_PANE" mouse on && exec "$@"' bash "${args[@]}")
       ;;
     *)
       echo "알 수 없는 cli: $cli (agent: $name)" >&2
