@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 이 머신의 agent-team 환경(명령 링크, ~/.tmux.conf 설정 블록)이 템플릿 최신과 같은지 확인하고,
-# 다른 것만 고친다. 몇 번을 돌려도 결과는 같다. install-cli.sh(최초 설치)와 agt upgrade가 부른다.
+# 다른 것만 고친다. agt upgrade는 대상 프로젝트의 발표 스킬도 동기화한다. install-cli는 머신 설정만 쓴다.
 # ~/.tmux.conf에서는 "# agent-team: ..." 마커로 시작하는 블록만 다룬다 - 개인 설정은 안 건드린다.
 # 블록 = 마커 줄 + 다음 빈 줄(또는 다음 마커/파일 끝) 전까지. 그래서 본문에 빈 줄을 넣지 않는다.
 set -euo pipefail
@@ -9,6 +9,21 @@ SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../agent-team"
 BIN_DIR="$HOME/.local/bin"
 TMUX_CONF="$HOME/.tmux.conf"
 changed=0
+PROJECT_ROOT=""
+
+# agt upgrade의 기존 사본은 이 스크립트를 인수 없이 부른다. dispatcher가 export한
+# REPO_ROOT를 대상으로 삼되, 최초 설치/수동 머신 업데이트는 --machine-only로 분리한다.
+case "$#" in
+  0) PROJECT_ROOT="${REPO_ROOT:-}" ;;
+  1)
+    [[ "$1" == "--machine-only" ]] || { echo "usage: update.sh [--machine-only | --project-root PATH]" >&2; exit 2; }
+    ;;
+  2)
+    [[ "$1" == "--project-root" && -n "$2" ]] || { echo "usage: update.sh [--machine-only | --project-root PATH]" >&2; exit 2; }
+    PROJECT_ROOT="$2"
+    ;;
+  *) echo "usage: update.sh [--machine-only | --project-root PATH]" >&2; exit 2 ;;
+esac
 
 # ---- 명령 링크 (agt, agent-team) ----
 # Git Bash(MSYS)는 기본 설정에서 ln -s가 심볼릭 링크가 아니라 "파일 복사"로 떨어진다. 복사본은
@@ -132,4 +147,8 @@ ensure_block "# agent-team: 웹처럼 드래그 선택 + Ctrl+C 복사" \
 
 if (( changed )) && tmux info >/dev/null 2>&1; then
   tmux source-file "$TMUX_CONF" && echo "  → 떠 있는 tmux에 다시 불러옴"
+fi
+
+if [[ -n "$PROJECT_ROOT" ]]; then
+  python3 "$SCRIPT_DIR/../setup/sync-presentation-skill.py" "$PROJECT_ROOT"
 fi

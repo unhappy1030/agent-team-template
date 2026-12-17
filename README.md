@@ -4,6 +4,11 @@ tmux + 파일 메일함(`inbox.md`) 기반 에이전트 팀 템플릿. 기본 �
 `main-gpt`(codex sol 최신) + `main-claude`(opus) **공동 main** — 사람이 언제든 둘 중 아무 쪽에나 입력,
 `context.md`를 main별 섹션으로 나눠 충돌 방지 / `code1`(codex luna 최신) + `code2`(sonnet) 공유. 리뷰어 없음.
 
+발표자료를 준비할 때는 [발표 구성안·근거 검토 절차](docs/presentation-workflow.md)와
+[공용 디자인 명세](docs/presentation-design-system.md)를 참고한다.
+Codex에서 `$presentation-planning 8분 논문 발표 구성안을 만들어 줘`라고 요청하면 [발표 구성안 스킬](.agents/skills/presentation-planning/SKILL.md)을 호출할 수 있다.
+다른 프로젝트에서 스킬과 두 참고 문서를 함께 받으려면 해당 프로젝트에서 `agt upgrade`를 실행한다.
+
 템플릿을 더 만들려면 `agent-mail-template-<이름>/` 디렉터리를 하나 더 두면 된다
 (`agents.conf` + `roles/<에이전트>.md`). `init`이 자동으로 목록에 넣는다.
 
@@ -172,10 +177,12 @@ tmux.conf에 이미 있는 `Alt+1~9`의 빠진 자리를 채움), `Ctrl+Alt+←�
 `stop`은 watch.py뿐 아니라 이 팀의 tmux 세션(에이전트 전체 + dashboard가 떠 있으면 그것도)을
 항상 같이 종료한다 — 예전처럼 `--kill-sessions`를 따로 줄 필요는 없다.
 
-`scripts/agent-team/`가 대상 저장소에 복사되어 온 것이라 템플릿 쪽 버그 수정/기능 추가가
-자동으로 반영되지 않는다. `upgrade`는 로컬 템플릿 클론이 있으면 `git pull`한 뒤(없으면 GitHub에서
-받아서) `scripts/agent-team/`만 최신 버전으로 덮어쓴다 — `.agent-mail/roles`, `agents.conf` 같은
-프로젝트별 커스터마이징은 안 건드린다.
+`scripts/agent-team/`가 대상 저장소에 복사되어 온 것이라 템플릿 쪽 변경이 자동으로 반영되지는
+않는다. `agt upgrade`는 로컬 템플릿 클론을 `git pull`한 뒤(없으면 GitHub에서 받아서)
+`scripts/agent-team/`과 발표 구성안 스킬 및 두 참고 문서를 동기화한다. `.agent-mail/roles`,
+`agents.conf` 등 팀 설정은 건드리지 않는다. 스킬 파일이 이전 동기화본과 다르게 수정됐거나
+동일 경로에 사용자 파일이 있으면 보존하고 경로를 출력한다. 동기화된 파일만 이후 업그레이드에서
+새 버전으로 갱신한다.
 
 ```bash
 agent-team upgrade

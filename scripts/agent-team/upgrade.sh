@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# scripts/agent-team를 템플릿 최신 버전으로 덮어쓴다. .agent-mail(roles/agents.conf 등
-# 프로젝트별 커스터마이징)은 건드리지 않는다 - scripts/agent-team 코드만 대상.
+# scripts/agent-team을 최신화하고 발표 구성안 스킬 파일을 동기화한다. .agent-mail(roles/agents.conf 등
+# 프로젝트별 팀 설정은 건드리지 않는다.
 # usage: agent-team upgrade
 set -euo pipefail
 
@@ -29,7 +29,7 @@ fi
 
 # 명령 링크/~/.tmux.conf 같은 머신 설정도 최신으로 (이미 맞는 건 건너뛴다). 템플릿 저장소
 # 안에서 upgrade해도 이건 적용되도록 아래 "대상 없음" 종료보다 먼저 한다.
-"$TEMPLATE_DIR/scripts/setup/update.sh"
+"$TEMPLATE_DIR/scripts/setup/update.sh" --project-root "$REPO_ROOT"
 
 if [[ "$(cd "$TEMPLATE_DIR/scripts/agent-team" && pwd)" == "$DIR" ]]; then
   echo "여기가 이미 템플릿 저장소 자체입니다 - upgrade할 대상이 없습니다: $DIR" >&2
